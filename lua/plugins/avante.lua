@@ -1,6 +1,11 @@
 return {
     {
         "yetone/avante.nvim",
+        -- Last commit that supports nvim 0.11 (next commit 76cda3f bumped the requirement to 0.12).
+        -- Remove this pin once you upgrade to nvim >= 0.12.
+        commit = "7f90a3390e0342957ac0b36414e06c2acf1f60b3",
+        -- Moreover for avante to work we need cargo and rustc to have version 1.97 so in ubuntu I installed sudo apt install cargo-1.97 rustc-1.97 
+        -- and removed sudo apt remove cargo rustc
         --tag = "v0.0.25",
         --event = "VeryLazy", -- Don't uncomment, as it will load the plugin even if not needed
         lazy = true,
@@ -13,7 +18,9 @@ return {
         opts = {
             --debug = true, -- Debug mode for troubleshooting plugin issues
             --instructions_file = "avante.md", -- File containing default instructions for Avante
-            provider = "copilot", -- AI provider for suggestions
+            -- Codex via ACP (uses the `codex-acp` binary; auth with `codex login` or OPENAI_API_KEY)
+            provider = "codex",
+            --provider = "copilot", -- Switch back if Copilot access returns
             --auto_suggestions_provider = nil, -- Enable Copilot for auto suggestions
             --auto_suggestions_provider = "copilot", -- Enable Copilot for auto suggestions
             ---@alias Mode "agentic" | "legacy"

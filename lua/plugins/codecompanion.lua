@@ -41,6 +41,9 @@ local acp_approval_mode = {
     codex = "auto",
 }
 
+-- Start the Cursor ACP agent in the background when Neovim opens. Set to false to start it only on <leader>cc.
+local cursor_prewarm = true -- false to disable the auto cursor loading, true to enable autoloading
+
 -- Last `gty` choice per adapter, restored when resuming (not when opening a new chat).
 local last_acp_approval_mode = {}
 
@@ -878,21 +881,23 @@ return {
         -- Pre-warm the default Cursor ACP session so it is ready before you open the chat.
         -- hidden=true: do not split/steal the window (nvim <dir> would otherwise cover netrw).
         -- Skip silently if another nvim already holds Cursor ACP.
-        vim.defer_fn(function()
-            if find_chat("cursor_cli") then
-                return
-            end
-            local ok = claim_cursor_acp()
-            if not ok then
-                return
-            end
-            codecompanion.chat({
-                params = { adapter = "cursor_cli" },
-                approval_mode = acp_approval_mode.cursor_cli or "ask",
-                hidden = true,
-                _cursor_lock_silent = true,
-            })
-        end, 500)
+        if cursor_prewarm then
+            vim.defer_fn(function()
+                if find_chat("cursor_cli") then
+                    return
+                end
+                local ok = claim_cursor_acp()
+                if not ok then
+                    return
+                end
+                codecompanion.chat({
+                    params = { adapter = "cursor_cli" },
+                    approval_mode = acp_approval_mode.cursor_cli or "ask",
+                    hidden = true,
+                    _cursor_lock_silent = true,
+                })
+            end, 500)
+        end
 
         -- ACP session startup can be slow. Enter during auth races it and kills the session.
         -- Block send until session_id exists, and show status in the chat winbar (not :messages).
